@@ -227,6 +227,20 @@ assert(App.state.program.blocks[0].label === 'Texto escrito a mano', 'escribe en
 App.state.undo();
 assert(App.state.program.blocks[0].label === beforeLabel, 'un solo Ctrl+Z revierte la escritura (' + App.state.program.blocks[0].label + ')');
 
+/* regresión: al imprimir, el texto a 2 columnas debe repartirse */
+const sheetCss = fs.readFileSync(path.join(root, 'css/sheet.css'), 'utf8');
+const printCss = sheetCss.slice(sheetCss.indexOf('@media print'));
+assert(/\.blk\.cols-2 \.blk-body \{ column-fill: balance; \}/.test(printCss),
+  'impresión: el bloque a 2 columnas usa column-fill: balance (si no, imprime en una sola columna)');
+assert(!/column-fill: auto/.test(printCss), 'impresión: ningún bloque queda con column-fill: auto');
+assert(/\.blk\.blk-breakable \{ break-inside: auto/.test(printCss),
+  'impresión: los bloques más largos que una hoja se pueden partir');
+
+/* los bloques se marcan como "partibles" según su alto */
+App.state.applyTemplate('dominical', true);
+App.preview.render();
+assert(typeof App.preview.markTallBlocks === 'function', 'existe markTallBlocks');
+
 console.log('\n--- errores ---');
 if (!errors.length) console.log('ninguno');
 else errors.forEach((e) => console.log(e));

@@ -169,6 +169,7 @@
 
   function doPrint() {
     S.flush();
+    App.preview.markTallBlocks();
     setTimeout(function () { window.print(); }, 80);
   }
 
@@ -381,6 +382,8 @@
         if (tab === 'preview') requestAnimationFrame(applyZoom);
       });
     });
+
+    window.addEventListener('beforeprint', function () { App.preview.markTallBlocks(); });
 
     window.addEventListener('resize', function () {
       if (S.ui.zoomMode === 'fit') applyZoom();

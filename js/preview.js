@@ -199,6 +199,21 @@
     }
 
     sheet.innerHTML = html;
+    P.markTallBlocks();
+  };
+
+  /* Un bloque más alto que una hoja no puede "evitar cortarse": si se le
+     deja break-inside:avoid, el navegador lo empuja a la página siguiente y
+     deja la anterior casi vacía. Se marca para que pueda partirse. */
+  P.markTallBlocks = function () {
+    var sheet = document.getElementById('sheet');
+    if (!sheet) return;
+    var pageHeightPx = 1009; // A4 (297mm) menos 15mm de margen arriba y abajo, a 96 dpi
+    var blocks = sheet.querySelectorAll('.blk');
+    for (var i = 0; i < blocks.length; i++) {
+      var tall = blocks[i].offsetHeight > pageHeightPx * 0.78;
+      blocks[i].classList.toggle('blk-breakable', tall);
+    }
   };
 
   /* ───────────── texto plano (copiar / WhatsApp) ───────────── */
