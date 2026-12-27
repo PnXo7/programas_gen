@@ -4,6 +4,8 @@ Editor web para armar el programa del culto: **bloques que se arrastran y se ren
 
 Funciona sin conexión, sin base de datos y sin instalar nada: es HTML, CSS y JavaScript puro.
 
+**App publicada:** https://pnxo7.github.io/programas_gen/
+
 ![Flujo típico](https://img.shields.io/badge/estado-listo-1f6f6b)
 
 ## Cómo abrirla
