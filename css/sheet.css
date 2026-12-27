@@ -1,0 +1,358 @@
+/* ==========================================================================
+   Programas de Culto — hoja del programa (vista previa e impresión)
+   ========================================================================== */
+
+.sheet {
+  --accent: #1f6f6b;
+  --scale: 1;
+  --sheet-font: Georgia, "Iowan Old Style", "Times New Roman", serif;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 15mm 16mm 14mm;
+  background: #fff;
+  color: #14181f;
+  font-family: var(--sheet-font);
+  font-size: calc(10.6pt * var(--scale));
+  line-height: 1.45;
+  box-shadow: 0 12px 40px rgba(15, 23, 42, .16), 0 0 0 1px rgba(15, 23, 42, .05);
+  margin: 0 auto;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  transition: zoom .1s ease;
+}
+
+.sheet * { box-sizing: border-box; }
+
+/* ───────────── encabezado ───────────── */
+
+.doc-head { margin-bottom: 6.5mm; }
+
+.doc-eyebrow {
+  font-size: .72em;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #98a1b0;
+  margin-bottom: 1.5mm;
+  font-weight: 600;
+}
+
+.doc-title {
+  margin: 0 0 1.6mm;
+  font-size: calc(19pt * var(--scale));
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+}
+
+.doc-date { font-size: .95em; color: #3f4855; text-transform: capitalize; }
+.doc-sub { font-size: .9em; color: #5b6472; margin-top: .6mm; }
+
+/* ───────────── bloques ───────────── */
+
+.doc-blocks { flex: 1 0 auto; }
+.doc-blocks:empty { display: none; }
+
+.blk {
+  display: grid;
+  grid-template-columns: 2.7em 1fr;
+  column-gap: .45em;
+  margin-bottom: 3.1mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.blk.no-num { grid-template-columns: 0 1fr; }
+
+.blk-num {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+.blk-num:empty { display: none; }
+
+.blk-main { min-width: 0; }
+
+.blk-title {
+  margin: 0;
+  font-size: 1em;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.blk-label { font-weight: 700; }
+.blk-inline { font-weight: 400; }
+
+.blk-heading { font-weight: 400; margin-top: .2mm; }
+
+.blk-ref { margin-top: .6mm; font-size: .95em; }
+.blk-ref .ref-version { color: #5b6472; }
+
+.blk-body {
+  margin-top: .8mm;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+.blk-body p { margin: 0 0 .6em; }
+.blk-body p:last-child { margin-bottom: 0; }
+
+.blk.cols-2 .blk-body {
+  columns: 2;
+  column-gap: 6.5mm;
+  column-rule: 1px solid rgba(17, 24, 39, .16);
+  column-fill: balance;
+}
+
+.blk-list {
+  margin: .9mm 0 0;
+  padding: 0;
+  list-style: none;
+}
+.blk-list li {
+  position: relative;
+  padding-left: 1.1em;
+  margin-bottom: .3mm;
+}
+.blk-list li::before {
+  content: "•";
+  position: absolute;
+  left: .15em;
+  color: var(--accent);
+}
+
+.blk-songs {
+  list-style: none;
+  margin: 1mm 0 0;
+  padding: 0;
+}
+.blk-songs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .15em .38em;
+  margin-bottom: .7mm;
+}
+.blk-songs .song-dot { color: var(--accent); font-size: .8em; line-height: 1; }
+.blk-songs .song-num { font-weight: 700; white-space: nowrap; }
+.blk-songs .song-title { font-weight: 600; }
+.blk-songs .song-note { color: #5b6472; font-size: .92em; }
+
+.song-inline { display: inline; }
+.song-inline .song-num { font-weight: 700; }
+.song-inline .song-title { font-weight: 600; }
+.song-inline .song-note { color: #5b6472; font-size: .92em; }
+
+.tone {
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: .04em;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: .5px;
+  margin-left: .2em;
+  white-space: nowrap;
+}
+
+.blk-people {
+  list-style: none;
+  margin: .9mm 0 0;
+  padding: 0;
+}
+.blk-people li { margin-bottom: .4mm; }
+.blk-people .person-letter { font-weight: 700; margin-right: .25em; }
+.blk-people .person-role { font-weight: 600; }
+.blk-people .person-note { color: #5b6472; }
+.blk-people .person-name::before { content: " "; }
+
+/* bloque sin contenido */
+
+.blk-empty .blk-inline { color: #aeb6c2; font-style: italic; font-weight: 400; }
+
+/* ───────────── pie ───────────── */
+
+.doc-foot {
+  margin-top: 6mm;
+  padding-top: 2.5mm;
+  border-top: 1px solid rgba(17, 24, 39, .12);
+  font-size: .78em;
+  color: #6b7280;
+  text-align: center;
+  letter-spacing: .02em;
+}
+.doc-foot:empty { display: none; }
+
+/* placeholder de hoja vacía */
+
+.sheet-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3mm;
+  color: #b3bac6;
+  text-align: center;
+  font-family: var(--sans);
+  border: 1.5px dashed #e2e6ec;
+  border-radius: 4mm;
+  padding: 20mm 10mm;
+  margin-top: 4mm;
+}
+.sheet-placeholder .ph-title { font-size: 12pt; font-weight: 600; color: #9aa2b1; }
+.sheet-placeholder .ph-sub { font-size: 9.5pt; max-width: 90mm; line-height: 1.5; }
+
+/* ==========================================================================
+   Temas
+   ========================================================================== */
+
+/* — Clásico — */
+.sheet[data-theme="clasico"] .doc-head {
+  text-align: center;
+  padding-bottom: 3mm;
+  border-bottom: 2.5px solid var(--accent);
+}
+.sheet[data-theme="clasico"] .doc-title { color: var(--accent); }
+.sheet[data-theme="clasico"] .blk-num { color: var(--accent); }
+.sheet[data-theme="clasico"] .blk-label { color: #14181f; }
+
+/* — Moderno — */
+.sheet[data-theme="moderno"] {
+  --sheet-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+}
+.sheet[data-theme="moderno"] .doc-head {
+  border-left: 4px solid var(--accent);
+  padding-left: 5mm;
+  margin-left: -1mm;
+}
+.sheet[data-theme="moderno"] .doc-title {
+  font-size: calc(21pt * var(--scale));
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+.sheet[data-theme="moderno"] .doc-eyebrow { color: var(--accent); }
+.sheet[data-theme="moderno"] .blk { grid-template-columns: 2.4em 1fr; column-gap: .55em; margin-bottom: 3.4mm; }
+.sheet[data-theme="moderno"] .blk-num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75em;
+  height: 1.75em;
+  border-radius: .45em;
+  background: var(--accent);
+  color: #fff;
+  font-size: .78em;
+  font-weight: 700;
+  line-height: 1;
+  margin-top: .18em;
+}
+.sheet[data-theme="moderno"] .blk-label { font-weight: 700; }
+.sheet[data-theme="moderno"] .blk-list li::before { content: "–"; color: #9aa2b1; }
+
+/* — Minimal — */
+.sheet[data-theme="minimal"] {
+  --sheet-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #232a35;
+  line-height: 1.55;
+}
+.sheet[data-theme="minimal"] .doc-head {
+  padding-bottom: 3.5mm;
+  border-bottom: 1px solid #d7dbe2;
+}
+.sheet[data-theme="minimal"] .doc-title { font-weight: 300; letter-spacing: -.02em; font-size: calc(22pt * var(--scale)); }
+.sheet[data-theme="minimal"] .doc-eyebrow { color: #9aa2b1; }
+.sheet[data-theme="minimal"] .blk {
+  border-bottom: 1px solid #eef0f3;
+  padding-bottom: 2.4mm;
+  margin-bottom: 2.4mm;
+}
+.sheet[data-theme="minimal"] .blk:last-child { border-bottom: 0; }
+.sheet[data-theme="minimal"] .blk-num { color: #9aa2b1; font-weight: 600; }
+.sheet[data-theme="minimal"] .blk-label {
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  font-size: .84em;
+  font-weight: 700;
+  color: #4a5261;
+}
+.sheet[data-theme="minimal"] .blk-list li::before { color: #c3cad4; }
+
+/* — Compacto — */
+.sheet[data-theme="compacto"] {
+  --sheet-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: calc(9.5pt * var(--scale));
+  line-height: 1.36;
+}
+.sheet[data-theme="compacto"] .doc-head {
+  padding-bottom: 2.5mm;
+  border-bottom: 1.5px solid var(--accent);
+  margin-bottom: 4mm;
+}
+.sheet[data-theme="compacto"] .doc-title { font-size: calc(16pt * var(--scale)); font-weight: 700; }
+.sheet[data-theme="compacto"] .blk { margin-bottom: 1.9mm; grid-template-columns: 2.3em 1fr; column-gap: .35em; }
+.sheet[data-theme="compacto"] .blk-num { color: var(--accent); }
+.sheet[data-theme="compacto"] .blk-body { margin-top: .5mm; }
+.sheet[data-theme="compacto"] .blk-list li { margin-bottom: .1mm; }
+
+/* ==========================================================================
+   Impresión
+   ========================================================================== */
+
+@media print {
+  @page { size: A4; margin: 15mm 16mm; }
+
+  html, body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .topbar,
+  .editor-pane,
+  .preview-toolbar,
+  .mobile-tabs,
+  .toasts,
+  dialog {
+    display: none !important;
+  }
+
+  .workspace { display: block !important; height: auto !important; }
+  .preview-pane { background: #fff !important; display: block !important; height: auto !important; }
+  .preview-viewport { display: block !important; overflow: visible !important; padding: 0 !important; }
+
+  .sheet {
+    display: block !important;
+    width: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    zoom: 1 !important;
+    border-radius: 0 !important;
+  }
+
+  .sheet-placeholder { display: none !important; }
+
+  .doc-blocks { display: block !important; }
+  .blk { break-inside: avoid; page-break-inside: avoid; }
+  .blk-body p { orphans: 2; widows: 2; }
+  .doc-head { break-after: avoid; page-break-after: avoid; }
+  .doc-foot { break-inside: avoid; }
+
+  .blk.cols-2 .blk-body { column-fill: auto; }
+}
+
+/* líneas auxiliares del render */
+
+.blk-people-single { margin-top: .5mm; }
+.blk-empty-hint {
+  margin-top: .8mm;
+  font-size: .86em;
+  color: #b3bac6;
+  font-style: italic;
+}
+
+@media print {
+  .blk-empty-hint { display: none !important; }
+}

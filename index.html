@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Editor de programas de culto: bloques arrastrables con numeración automática, estilos y exportación a PDF.">
+<title>Programas de Culto</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%234f46e5'/%3E%3Cpath d='M6 6.5A1.5 1.5 0 0 1 7.5 5H18v11H7.5A1.5 1.5 0 0 0 6 17.5z' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M6 17.5A1.5 1.5 0 0 1 7.5 19H18v-3' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M12 7.6v3.4M10.3 9.3h3.4' stroke='white' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/sheet.css">
+<script>
+/* Red de seguridad: si algo falla al cargar, mostrarlo en pantalla en vez de una página en blanco */
+window.addEventListener('error', function (event) {
+  var box = document.getElementById('bootError');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'bootError';
+    box.style.cssText = 'position:fixed;inset:auto 12px 12px 12px;z-index:9999;background:#450a0a;color:#fff;' +
+      'padding:14px 16px;border-radius:10px;font:13px/1.45 -apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)';
+    document.body.appendChild(box);
+  }
+  box.textContent = 'Error al cargar la app: ' + (event.message || event.error) +
+    (event.filename ? ' (' + event.filename.split('/').pop() + ':' + event.lineno + ')' : '');
+});
+</script>
+</head>
+<body data-tab="edit">
+
+<!-- ───────────────────────── iconos ───────────────────────── -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="s-base" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></g>
+  </defs>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H19v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 1 5.5 21H19v-3"/><path d="M8 8.5h7"/>
+  </symbol>
+  <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="7" cy="17" r="2.6"/><path d="M9.6 17V5.5l8-2v9.8"/><circle cx="15" cy="13.3" r="2.6"/>
+  </symbol>
+  <symbol id="i-candle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3c1.6 1.5 2.4 2.6 2.4 3.7A2.4 2.4 0 0 1 12 9a2.4 2.4 0 0 1-2.4-2.3C9.6 5.6 10.4 4.5 12 3z"/>
+    <rect x="8.2" y="10.5" width="7.6" height="10.5" rx="1.4"/><path d="M12 10.5V8.8"/>
+  </symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="3" width="6" height="10" rx="3"/><path d="M6 11a6 6 0 0 0 12 0"/><path d="M12 17v4"/><path d="M9 21h6"/>
+  </symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7.5 3h9l-.8 5.2A4 4 0 0 1 12 11.6 4 4 0 0 1 8.3 8.2z"/><path d="M12 11.6V18"/><path d="M8 21h8"/><path d="M8.4 18h7.2"/>
+  </symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5"/><path d="M12 8.5V20"/>
+    <path d="M12 8.5S10.8 4 8.6 4A2.1 2.1 0 0 0 8.6 8.5z"/><path d="M12 8.5S13.2 4 15.4 4a2.1 2.1 0 0 1 0 4.5z"/>
+  </symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3.5 13.9 9l5.6 2-5.6 2-1.9 5.5L10.1 13 4.5 11l5.6-2z"/><path d="M18.5 16.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>
+  </symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.5 10a5.5 5.5 0 0 1 11 0c0 3.2.7 4.7 1.5 5.6.4.5.1 1.4-.6 1.4H5.6c-.7 0-1-.9-.6-1.4.8-.9 1.5-2.4 1.5-5.6z"/>
+    <path d="M10 20a2.2 2.2 0 0 0 4 0"/>
+  </symbol>
+  <symbol id="i-lines" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7h16M4 12h11M4 17h16"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24" fill="currentColor">
+    <circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/>
+    <circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/>
+    <circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/>
+  </symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 9l6 6 6-6"/>
+  </symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/>
+  </symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.5 7h15"/><path d="M9 7V5.2A1.2 1.2 0 0 1 10.2 4h3.6A1.2 1.2 0 0 1 15 5.2V7"/>
+    <path d="M6.5 7l.8 12.1A1.5 1.5 0 0 0 8.8 20.5h6.4a1.5 1.5 0 0 0 1.5-1.4L17.5 7"/>
+  </symbol>
+  <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10l6 6 6-6"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="1.6"/><path d="M7 13h10v7H7z"/>
+  </symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 3.5h7l5 5V20a.9.9 0 0 1-.9.9H6.9A.9.9 0 0 1 6 20V4.4a.9.9 0 0 1 .9-.9z"/><path d="M13 3.5V9h5"/><path d="M9 13h6M9 16.5h4"/>
+  </symbol>
+  <symbol id="i-more" viewBox="0 0 24 24" fill="currentColor">
+    <circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.2"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8H5V4"/><path d="M5.5 8.5A7.5 7.5 0 1 1 5 15"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 8h4V4"/><path d="M18.5 8.5A7.5 7.5 0 1 0 19 15"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H19v14H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 1 5.5 21H19v-3"/><path d="M12 7.6v4"/><path d="M10.2 9.4h3.6"/>
+  </symbol>
+  <symbol id="i-template" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9h17M9 9v11.5"/>
+  </symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2.4h8A1.5 1.5 0 0 1 20.5 10v7.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/>
+  </symbol>
+</svg>
+
+<!-- ───────────────────────── barra superior ───────────────────────── -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark"><svg class="icon"><use href="#i-logo"/></svg></span>
+    <div class="brand-text">
+      <strong>Programas de Culto</strong>
+      <span class="save-state" id="saveState">Guardado</span>
+    </div>
+  </div>
+
+  <div class="program-name-wrap">
+    <input id="programName" class="program-name" aria-label="Nombre del programa" spellcheck="false">
+  </div>
+
+  <div class="topbar-actions">
+    <button class="btn ghost icon-only" id="btnUndo" title="Deshacer (Ctrl+Z)" aria-label="Deshacer"><svg class="icon"><use href="#i-undo"/></svg></button>
+    <button class="btn ghost icon-only" id="btnRedo" title="Rehacer (Ctrl+Shift+Z)" aria-label="Rehacer"><svg class="icon"><use href="#i-redo"/></svg></button>
+    <span class="divider"></span>
+    <button class="btn ghost hide-sm" id="btnTemplates"><svg class="icon"><use href="#i-template"/></svg><span>Plantillas</span></button>
+    <button class="btn ghost hide-sm" id="btnLibrary"><svg class="icon"><use href="#i-folder"/></svg><span>Mis programas</span></button>
+    <div class="menu-wrap">
+      <button class="btn ghost icon-only" id="btnMore" aria-label="Más opciones" aria-haspopup="true"><svg class="icon"><use href="#i-more"/></svg></button>
+      <div class="menu" id="moreMenu" hidden>
+        <button data-cmd="new"><svg class="icon"><use href="#i-plus"/></svg>Nuevo programa</button>
+        <button data-cmd="duplicate"><svg class="icon"><use href="#i-copy"/></svg>Duplicar programa</button>
+        <hr>
+        <button data-cmd="copy"><svg class="icon"><use href="#i-doc"/></svg>Copiar como texto</button>
+        <button data-cmd="export"><svg class="icon"><use href="#i-doc"/></svg>Exportar (.json)</button>
+        <button data-cmd="import"><svg class="icon"><use href="#i-folder"/></svg>Importar (.json)</button>
+        <hr>
+        <button data-cmd="print"><svg class="icon"><use href="#i-print"/></svg>Imprimir / Guardar PDF</button>
+        <hr>
+        <button data-cmd="help"><svg class="icon"><use href="#i-sparkle"/></svg>Guía rápida</button>
+      </div>
+    </div>
+    <button class="btn primary" id="btnPrint"><svg class="icon"><use href="#i-print"/></svg><span>Imprimir / PDF</span></button>
+  </div>
+</header>
+
+<!-- ───────────────────────── espacio de trabajo ───────────────────────── -->
+<main class="workspace">
+
+  <!-- editor -->
+  <section class="editor-pane" id="editorPane" aria-label="Editor">
+    <div class="editor-scroll" id="editorScroll">
+
+      <details class="card" id="metaCard" open>
+        <summary class="card-head">
+          <span class="card-icon"><svg class="icon"><use href="#i-doc"/></svg></span>
+          <span class="card-title">Datos del programa</span>
+          <svg class="icon chev"><use href="#i-chevron"/></svg>
+        </summary>
+        <div class="card-body form-grid">
+          <label class="field span-2">
+            <span>Título</span>
+            <input id="mTitle" placeholder="Programa Culto" spellcheck="false">
+          </label>
+          <label class="field">
+            <span>Fecha</span>
+            <input id="mDate" type="date">
+          </label>
+          <label class="field">
+            <span>Formato</span>
+            <select id="mDateFormat">
+              <option value="long">Domingo 13 de diciembre de 2026</option>
+              <option value="short">Domingo 13-12-2026</option>
+              <option value="none">Sin fecha</option>
+              <option value="custom">Personalizada…</option>
+            </select>
+          </label>
+          <label class="field span-2" id="mDateTextWrap" hidden>
+            <span>Fecha personalizada</span>
+            <input id="mDateText" placeholder="Domingo 13 de diciembre" spellcheck="false">
+          </label>
+          <label class="field span-2">
+            <span>Subtítulo / Iglesia</span>
+            <input id="mSubtitle" placeholder="Iglesia Bíblica…" spellcheck="false">
+          </label>
+          <label class="field span-2">
+            <span>Pie de página</span>
+            <input id="mFooter" placeholder="Dirección · horario · contacto" spellcheck="false">
+          </label>
+        </div>
+      </details>
+
+      <details class="card" id="styleCard">
+        <summary class="card-head">
+          <span class="card-icon"><svg class="icon"><use href="#i-sparkle"/></svg></span>
+          <span class="card-title">Estilo y numeración</span>
+          <svg class="icon chev"><use href="#i-chevron"/></svg>
+        </summary>
+        <div class="card-body">
+          <div class="field">
+            <span>Estilo visual</span>
+            <div class="theme-grid" id="themeGrid"></div>
+          </div>
+          <div class="field">
+            <span>Color de acento</span>
+            <div class="swatches" id="accentRow"></div>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span>Numeración</span>
+              <select id="numFormat">
+                <option value="pad">01. 02. 03.</option>
+                <option value="dot">1. 2. 3.</option>
+                <option value="paren">1) 2) 3)</option>
+                <option value="roman">I. II. III.</option>
+                <option value="none">Sin números</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Empezar en</span>
+              <input id="numStart" type="number" min="0" max="99" step="1">
+            </label>
+          </div>
+          <label class="field">
+            <span>Tamaño del texto <output id="scaleOut">100%</output></span>
+            <input id="scaleRange" type="range" min="86" max="118" step="1" value="100">
+          </label>
+        </div>
+      </details>
+
+      <div class="list-head">
+        <h2>Bloques <span class="count" id="blockCount">0</span></h2>
+        <div class="list-head-actions">
+          <button class="mini" id="btnAllOpen" title="Expandir todos">Expandir</button>
+          <button class="mini" id="btnAllClosed" title="Contraer todos">Contraer</button>
+        </div>
+      </div>
+
+      <div class="blocks" id="blocksList"></div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon"><svg class="icon"><use href="#i-template"/></svg></div>
+        <h3>Tu programa está vacío</h3>
+        <p>Empieza con una plantilla de culto y edita cada bloque, o agrega bloques uno por uno.</p>
+        <div class="empty-actions">
+          <button class="btn primary" id="btnEmptyTemplate"><svg class="icon"><use href="#i-template"/></svg>Usar una plantilla</button>
+          <button class="btn" id="btnEmptyAdd"><svg class="icon"><use href="#i-plus"/></svg>Agregar bloque</button>
+        </div>
+      </div>
+
+      <button class="add-block" id="btnAddBlock">
+        <svg class="icon"><use href="#i-plus"/></svg>
+        <span>Agregar bloque</span>
+        <kbd>B</kbd>
+      </button>
+
+      <p class="editor-hint">
+        Arrastra los bloques con <svg class="icon tiny"><use href="#i-grip"/></svg> para reordenarlos: la numeración se actualiza sola.
+      </p>
+    </div>
+  </section>
+
+  <!-- vista previa -->
+  <section class="preview-pane" aria-label="Vista previa">
+    <div class="preview-toolbar">
+      <div class="zoom-group">
+        <button class="mini" id="zoomOut" aria-label="Alejar">−</button>
+        <span class="zoom-label" id="zoomLabel">100%</span>
+        <button class="mini" id="zoomIn" aria-label="Acercar">+</button>
+        <button class="mini" id="zoomFit" data-active="true">Ajustar</button>
+      </div>
+      <div class="preview-actions">
+        <button class="mini" id="btnCopyText">Copiar texto</button>
+        <button class="mini" id="btnPrintTop"><svg class="icon tiny"><use href="#i-print"/></svg>PDF</button>
+      </div>
+    </div>
+    <div class="preview-viewport" id="previewViewport">
+      <article class="sheet" id="sheet"></article>
+    </div>
+  </section>
+</main>
+
+<!-- pestañas móviles -->
+<nav class="mobile-tabs" aria-label="Cambiar vista">
+  <button data-tab="edit" class="active"><svg class="icon"><use href="#i-lines"/></svg>Editar</button>
+  <button data-tab="preview"><svg class="icon"><use href="#i-doc"/></svg>Vista previa</button>
+</nav>
+
+<!-- ───────────────────────── diálogo: agregar bloque ───────────────────────── -->
+<dialog id="dlgTypes" class="dlg">
+  <div class="dlg-head">
+    <h2>Agregar bloque</h2>
+    <button class="btn ghost icon-only" data-close aria-label="Cerrar"><svg class="icon"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="dlg-sub">
+    <label class="search">
+      <svg class="icon"><use href="#i-search"/></svg>
+      <input id="typeSearch" placeholder="Buscar tipo de bloque…" spellcheck="false">
+    </label>
+    <p class="muted" id="typeHint" style="margin:8px 2px 0"></p>
+  </div>
+  <div class="dlg-body">
+    <div id="typeGroups"></div>
+  </div>
+</dialog>
+
+<!-- ───────────────────────── diálogo: plantillas ───────────────────────── -->
+<dialog id="dlgTemplates" class="dlg">
+  <div class="dlg-head">
+    <h2>Plantillas de culto</h2>
+    <button class="btn ghost icon-only" data-close aria-label="Cerrar"><svg class="icon"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="dlg-sub"><p class="muted">Reemplaza los bloques del programa actual. Podrás editarlos después.</p></div>
+  <div class="dlg-body">
+    <div class="template-grid" id="templateGrid"></div>
+  </div>
+</dialog>
+
+<!-- ───────────────────────── diálogo: mis programas ───────────────────────── -->
+<dialog id="dlgLibrary" class="dlg">
+  <div class="dlg-head">
+    <h2>Mis programas</h2>
+    <button class="btn ghost icon-only" data-close aria-label="Cerrar"><svg class="icon"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="dlg-sub"><p class="muted">Se guardan en este navegador. Exporta a .json si quieres respaldarlos.</p></div>
+  <div class="dlg-body">
+    <div class="library-list" id="libraryList"></div>
+  </div>
+</dialog>
+
+<!-- ───────────────────────── diálogo: guía rápida ───────────────────────── -->
+<dialog id="dlgHelp" class="dlg dlg-help">
+  <div class="dlg-head">
+    <h2>Guía rápida</h2>
+    <button class="btn ghost icon-only" data-close aria-label="Cerrar"><svg class="icon"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="dlg-body">
+    <ul class="help-list">
+      <li><strong>Mover bloques:</strong> arrastra el asa <svg class="icon tiny"><use href="#i-grip"/></svg> del bloque (o usa las flechas). Los números se recalculan solos.</li>
+      <li><strong>Texto en 1 o 2 columnas:</strong> en el bloque de texto bíblico elige «1 columna» o «2 columnas». Solo afecta a ese bloque.</li>
+      <li><strong>Campos opcionales:</strong> cada bloque tiene un botón «Campos» para mostrar u ocultar personas, canciones, citas, listas o columnas.</li>
+      <li><strong>Cargos:</strong> si una persona lleva cargo (Predicador, Dirige, Encargado) se imprime como línea aparte; sin cargo se imprime junto al título.</li>
+      <li><strong>Himnos:</strong> si el himno lleva número se imprime con viñeta «●» y el tono subrayado; sin número se imprime en la misma línea del título.</li>
+      <li><strong>Deshacer:</strong> <kbd>Ctrl</kbd> + <kbd>Z</kbd>. Rehacer: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd>.</li>
+      <li><strong>PDF:</strong> «Imprimir / PDF» abre el diálogo del navegador; elige «Guardar como PDF» y tamaño A4.</li>
+      <li><strong>Respaldo:</strong> los programas se guardan en este navegador. Usa «Exportar (.json)» para respaldarlos o llevarlos a otro equipo.</li>
+    </ul>
+  </div>
+</dialog>
+
+<datalist id="songTitles"></datalist>
+<input type="file" id="fileImport" accept="application/json,.json" hidden>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/preview.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/dnd.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
