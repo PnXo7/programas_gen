@@ -16,7 +16,8 @@
   }
 
   function ensureLine() {
-    if (line) return line;
+    // el editor se repinta tras cada cambio: la línea anterior queda desconectada
+    if (line && line.isConnected) return line;
     line = document.createElement('div');
     line.className = 'drop-line';
     line.hidden = true;

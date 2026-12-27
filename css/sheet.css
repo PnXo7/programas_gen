@@ -322,6 +322,7 @@
   .preview-viewport { display: block !important; overflow: visible !important; padding: 0 !important; }
 
   .sheet {
+    display: block !important;
     width: auto !important;
     min-height: 0 !important;
     padding: 0 !important;
@@ -333,7 +334,9 @@
 
   .sheet-placeholder { display: none !important; }
 
+  .doc-blocks { display: block !important; }
   .blk { break-inside: avoid; page-break-inside: avoid; }
+  .blk-body p { orphans: 2; widows: 2; }
   .doc-head { break-after: avoid; page-break-after: avoid; }
   .doc-foot { break-inside: avoid; }
 
