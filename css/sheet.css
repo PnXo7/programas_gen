@@ -358,9 +358,13 @@
   .blk-empty-hint { display: none !important; }
 
   .blk { break-inside: avoid; page-break-inside: avoid; }
+  .blk.blk-breakable { break-inside: auto; page-break-inside: auto; }
   .blk-body p { orphans: 2; widows: 2; }
   .doc-head { break-after: avoid; page-break-after: avoid; }
   .doc-foot { break-inside: avoid; }
 
-  .blk.cols-2 .blk-body { column-fill: auto; }
+  /* Al imprimir, el texto a 2 columnas debe repartirse (balance), no
+     llenar la primera columna hasta el alto de la página y dejar la
+     segunda vacía. */
+  .blk.cols-2 .blk-body { column-fill: balance; }
 }
