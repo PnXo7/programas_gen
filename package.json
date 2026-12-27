@@ -1,0 +1,13 @@
+{
+  "name": "programas-de-culto",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Editor de programas de culto: bloques arrastrables con numeración automática, estilos y exportación a PDF.",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/smoke.js"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}
