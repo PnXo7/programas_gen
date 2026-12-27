@@ -75,7 +75,7 @@
       fields: { people: true, songs: true },
       seed: function (b) {
         b.people = [{ role: '' }];
-        b.songs = [{ numero: '', titulo: '', tono: '', note: 'Santa Cena' }];
+        b.songs = [{ numero: '', titulo: '', tono: '', note: '' }];
       }
     },
     {
@@ -286,9 +286,9 @@
             body: ''
           }),
           mk('cancion', { label: 'Canción', songs: [{ titulo: 'Oh Gran Dios' }] }),
-          mk('santacena', { people: [{ role: '' }], songs: [{ titulo: 'Recibimos', note: 'Santa Cena' }] }),
+          mk('santacena', { people: [{ role: '' }], songs: [{ titulo: 'Recibimos' }] }),
           mk('cancion', { label: 'Canción', songs: [{ titulo: 'Sublime Gracia' }] }),
-          mk('bendicion', { label: 'Oración final', body: '', people: [{ role: '' }] }),
+          mk('bendicion', { label: 'Oración final', people: [{ role: '' }] }),
           mk('avisos', { list: '' })
         ];
       }
@@ -318,7 +318,7 @@
           mk('oracion', { label: 'Oración previa', people: [{ role: '' }] }),
           mk('predicacion', { people: [{ role: 'Predicador' }], ref: { cita: '', version: 'NBLA' } }),
           mk('cancion', { label: 'Himno posterior', songs: [{ titulo: '', tono: '', note: 'después de la prédica' }] }),
-          mk('santacena', { people: [{ role: '' }], songs: [{ titulo: '', note: 'Santa Cena' }] }),
+          mk('santacena', { people: [{ role: '' }], songs: [{ titulo: '' }] }),
           mk('ofrenda', {
             label: 'Gratitud',
             heading: 'Se recibe ofrenda',

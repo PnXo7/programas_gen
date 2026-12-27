@@ -17,19 +17,27 @@
 
   function applyZoom() {
     var sheet = $('sheet');
+    var frame = $('sheetFrame');
     var viewport = $('previewViewport');
     var label = $('zoomLabel');
-    if (!sheet || !viewport) return;
+    if (!sheet || !frame || !viewport) return;
 
     var zoom;
     if (S.ui.zoomMode === 'fit') {
       var available = Math.max(200, viewport.clientWidth - 44);
-      zoom = Math.min(1, available / SHEET_W);
-      zoom = U.clamp(zoom, 0.3, 1);
+      zoom = U.clamp(Math.min(1, available / SHEET_W), 0.3, 1);
     } else {
       zoom = S.ui.zoom;
     }
-    sheet.style.zoom = zoom;
+    S.ui.zoom = zoom;
+
+    // la hoja se maqueta siempre a tamaño A4 real y se escala visualmente
+    var height = sheet.offsetHeight;
+    if (!height || height < 100) height = Math.round(SHEET_W * 297 / 210);
+    frame.style.transform = 'scale(' + zoom + ')';
+    frame.style.width = Math.round(SHEET_W * zoom) + 'px';
+    frame.style.height = Math.round(height * zoom) + 'px';
+
     if (label) label.textContent = Math.round(zoom * 100) + '%';
     var fit = $('zoomFit');
     if (fit) fit.dataset.active = String(S.ui.zoomMode === 'fit');
@@ -223,7 +231,7 @@
 
     updateHistoryButtons();
 
-    if (kind === 'program' || kind === 'style') applyZoom();
+    applyZoom();
   }
 
   function bindToolbar() {
@@ -343,10 +351,10 @@
 
     // zoom
     $('zoomIn').addEventListener('click', function () {
-      setZoom((S.ui.zoomMode === 'manual' ? S.ui.zoom : parseFloat($('sheet').style.zoom) || 1) + 0.1);
+      setZoom((S.ui.zoom || 1) + 0.1);
     });
     $('zoomOut').addEventListener('click', function () {
-      setZoom((S.ui.zoomMode === 'manual' ? S.ui.zoom : parseFloat($('sheet').style.zoom) || 1) - 0.1);
+      setZoom((S.ui.zoom || 1) - 0.1);
     });
     $('zoomFit').addEventListener('click', function () {
       S.ui.zoomMode = 'fit';

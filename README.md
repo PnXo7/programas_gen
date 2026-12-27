@@ -6,7 +6,7 @@ Funciona sin conexión, sin base de datos y sin instalar nada: es HTML, CSS y Ja
 
 **App publicada:** https://pnxo7.github.io/programas_gen/
 
-![Flujo típico](https://img.shields.io/badge/estado-listo-1f6f6b)
+![Editor de programas de culto con la hoja A4 en vivo](docs/captura.png)
 
 ## Cómo abrirla
 
@@ -57,6 +57,11 @@ El bloque de texto bíblico tiene el interruptor **1 columna / 2 columnas**. Sol
 
 El tono se elige de una lista (Do, Re, Mi♭, Fa♯, Si♭…) y se imprime en mayúsculas con el símbolo correcto.
 
+### Ejemplo de salida
+![Hoja A4 generada](docs/hoja.png)
+
+Puedes ver el PDF tal como sale de **Imprimir / PDF**: [ejemplo-programa.pdf](docs/ejemplo-programa.pdf).
+
 ### Estilos
 Cuatro estilos de hoja: **Clásico** (serif, centrado), **Moderno** (números en color), **Minimal** (sobrio) y **Compacto** (para que quepa en una hoja). Además puedes elegir el color de acento y el tamaño del texto.
 
@@ -100,7 +105,10 @@ js/dnd.js             arrastrar y soltar con indicador de inserción
 js/app.js             barra de herramientas, diálogos, zoom y atajos
 server.js             servidor estático para desarrollo
 test/smoke.js         pruebas de humo con jsdom
+docs/                 capturas y PDF de ejemplo
 ```
+
+La app no necesita compilación ni dependencias en tiempo de ejecución. `jsdom` solo se usa para las pruebas (`npm test`).
 
 ### Modelo de datos (resumen)
 

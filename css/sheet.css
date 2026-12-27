@@ -1,5 +1,7 @@
 /* ==========================================================================
    Programas de Culto — hoja del programa (vista previa e impresión)
+   Maquetación deliberadamente simple: bloques normales, sin flex ni grid,
+   para que el ancho del contenido dependa solo de la hoja.
    ========================================================================== */
 
 .sheet {
@@ -8,8 +10,7 @@
   --sheet-font: Georgia, "Iowan Old Style", "Times New Roman", serif;
 
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: block;
   width: 210mm;
   min-height: 297mm;
   padding: 15mm 16mm 14mm;
@@ -22,14 +23,19 @@
   margin: 0 auto;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
-  transition: zoom .1s ease;
 }
 
 .sheet * { box-sizing: border-box; }
 
+/* marco que escala la hoja en la vista previa (transform: scale) */
+.sheet-frame {
+  transform-origin: top left;
+  margin: 0 auto;
+}
+
 /* ───────────── encabezado ───────────── */
 
-.doc-head { margin-bottom: 6.5mm; }
+.doc-head { display: block; margin-bottom: 6.5mm; }
 
 .doc-eyebrow {
   font-size: .72em;
@@ -48,33 +54,38 @@
   letter-spacing: -.01em;
 }
 
-.doc-date { font-size: .95em; color: #3f4855; text-transform: capitalize; }
+.doc-date { font-size: .95em; color: #3f4855; }
 .doc-sub { font-size: .9em; color: #5b6472; margin-top: .6mm; }
 
 /* ───────────── bloques ───────────── */
 
-.doc-blocks { flex: 1 0 auto; }
-.doc-blocks:empty { display: none; }
+.doc-blocks { display: block; width: 100%; }
 
 .blk {
-  display: grid;
-  grid-template-columns: 2.7em 1fr;
-  column-gap: .45em;
+  display: block;
+  position: relative;
+  width: 100%;
+  padding-left: 2.8em;
   margin-bottom: 3.1mm;
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
-.blk.no-num { grid-template-columns: 0 1fr; }
+.blk.no-num { padding-left: 0; }
 
 .blk-num {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.3em;
+  text-align: right;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.45;
 }
 .blk-num:empty { display: none; }
 
-.blk-main { min-width: 0; }
+.blk-main { display: block; width: auto; }
 
 .blk-title {
   margin: 0;
@@ -91,6 +102,7 @@
 .blk-ref .ref-version { color: #5b6472; }
 
 .blk-body {
+  display: block;
   margin-top: .8mm;
   text-align: justify;
   hyphens: auto;
@@ -129,13 +141,12 @@
   padding: 0;
 }
 .blk-songs li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: .15em .38em;
+  display: block;
   margin-bottom: .7mm;
+  padding-left: .9em;
+  text-indent: -.9em;
 }
-.blk-songs .song-dot { color: var(--accent); font-size: .8em; line-height: 1; }
+.blk-songs .song-dot { color: var(--accent); font-size: .8em; }
 .blk-songs .song-num { font-weight: 700; white-space: nowrap; }
 .blk-songs .song-title { font-weight: 600; }
 .blk-songs .song-note { color: #5b6472; font-size: .92em; }
@@ -166,9 +177,16 @@
 .blk-people .person-note { color: #5b6472; }
 .blk-people .person-name::before { content: " "; }
 
+.blk-people-single { margin-top: .5mm; }
+
 /* bloque sin contenido */
 
-.blk-empty .blk-inline { color: #aeb6c2; font-style: italic; font-weight: 400; }
+.blk-empty-hint {
+  margin-top: .8mm;
+  font-size: .86em;
+  color: #b3bac6;
+  font-style: italic;
+}
 
 /* ───────────── pie ───────────── */
 
@@ -186,22 +204,17 @@
 /* placeholder de hoja vacía */
 
 .sheet-placeholder {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3mm;
+  display: block;
   color: #b3bac6;
   text-align: center;
-  font-family: var(--sans);
+  font-family: var(--sans, sans-serif);
   border: 1.5px dashed #e2e6ec;
   border-radius: 4mm;
-  padding: 20mm 10mm;
+  padding: 30mm 10mm;
   margin-top: 4mm;
 }
 .sheet-placeholder .ph-title { font-size: 12pt; font-weight: 600; color: #9aa2b1; }
-.sheet-placeholder .ph-sub { font-size: 9.5pt; max-width: 90mm; line-height: 1.5; }
+.sheet-placeholder .ph-sub { font-size: 9.5pt; max-width: 90mm; line-height: 1.5; margin: 3mm auto 0; }
 
 /* ==========================================================================
    Temas
@@ -215,7 +228,6 @@
 }
 .sheet[data-theme="clasico"] .doc-title { color: var(--accent); }
 .sheet[data-theme="clasico"] .blk-num { color: var(--accent); }
-.sheet[data-theme="clasico"] .blk-label { color: #14181f; }
 
 /* — Moderno — */
 .sheet[data-theme="moderno"] {
@@ -225,7 +237,6 @@
 .sheet[data-theme="moderno"] .doc-head {
   border-left: 4px solid var(--accent);
   padding-left: 5mm;
-  margin-left: -1mm;
 }
 .sheet[data-theme="moderno"] .doc-title {
   font-size: calc(21pt * var(--scale));
@@ -233,21 +244,21 @@
   letter-spacing: -.025em;
 }
 .sheet[data-theme="moderno"] .doc-eyebrow { color: var(--accent); }
-.sheet[data-theme="moderno"] .blk { grid-template-columns: 2.4em 1fr; column-gap: .55em; margin-bottom: 3.4mm; }
+.sheet[data-theme="moderno"] .blk { padding-left: 2.6em; margin-bottom: 3.4mm; }
+.sheet[data-theme="moderno"] .blk.no-num { padding-left: 0; }
 .sheet[data-theme="moderno"] .blk-num {
-  display: inline-grid;
-  place-items: center;
-  width: 1.75em;
-  height: 1.75em;
+  top: .18em;
+  width: 1.8em;
+  height: 1.8em;
+  line-height: 1.8em;
   border-radius: .45em;
   background: var(--accent);
   color: #fff;
   font-size: .78em;
   font-weight: 700;
-  line-height: 1;
-  margin-top: .18em;
+  text-align: center;
+  letter-spacing: 0;
 }
-.sheet[data-theme="moderno"] .blk-label { font-weight: 700; }
 .sheet[data-theme="moderno"] .blk-list li::before { content: "–"; color: #9aa2b1; }
 
 /* — Minimal — */
@@ -260,7 +271,11 @@
   padding-bottom: 3.5mm;
   border-bottom: 1px solid #d7dbe2;
 }
-.sheet[data-theme="minimal"] .doc-title { font-weight: 300; letter-spacing: -.02em; font-size: calc(22pt * var(--scale)); }
+.sheet[data-theme="minimal"] .doc-title {
+  font-weight: 300;
+  letter-spacing: -.02em;
+  font-size: calc(22pt * var(--scale));
+}
 .sheet[data-theme="minimal"] .doc-eyebrow { color: #9aa2b1; }
 .sheet[data-theme="minimal"] .blk {
   border-bottom: 1px solid #eef0f3;
@@ -290,7 +305,8 @@
   margin-bottom: 4mm;
 }
 .sheet[data-theme="compacto"] .doc-title { font-size: calc(16pt * var(--scale)); font-weight: 700; }
-.sheet[data-theme="compacto"] .blk { margin-bottom: 1.9mm; grid-template-columns: 2.3em 1fr; column-gap: .35em; }
+.sheet[data-theme="compacto"] .blk { padding-left: 2.7em; margin-bottom: 1.9mm; }
+.sheet[data-theme="compacto"] .blk.no-num { padding-left: 0; }
 .sheet[data-theme="compacto"] .blk-num { color: var(--accent); }
 .sheet[data-theme="compacto"] .blk-body { margin-top: .5mm; }
 .sheet[data-theme="compacto"] .blk-list li { margin-bottom: .1mm; }
@@ -321,6 +337,13 @@
   .preview-pane { background: #fff !important; display: block !important; height: auto !important; }
   .preview-viewport { display: block !important; overflow: visible !important; padding: 0 !important; }
 
+  .sheet-frame {
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+  }
+
   .sheet {
     display: block !important;
     width: auto !important;
@@ -328,31 +351,16 @@
     padding: 0 !important;
     margin: 0 !important;
     box-shadow: none !important;
-    zoom: 1 !important;
     border-radius: 0 !important;
   }
 
   .sheet-placeholder { display: none !important; }
+  .blk-empty-hint { display: none !important; }
 
-  .doc-blocks { display: block !important; }
   .blk { break-inside: avoid; page-break-inside: avoid; }
   .blk-body p { orphans: 2; widows: 2; }
   .doc-head { break-after: avoid; page-break-after: avoid; }
   .doc-foot { break-inside: avoid; }
 
   .blk.cols-2 .blk-body { column-fill: auto; }
-}
-
-/* líneas auxiliares del render */
-
-.blk-people-single { margin-top: .5mm; }
-.blk-empty-hint {
-  margin-top: .8mm;
-  font-size: .86em;
-  color: #b3bac6;
-  font-style: italic;
-}
-
-@media print {
-  .blk-empty-hint { display: none !important; }
 }
