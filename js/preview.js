@@ -64,13 +64,12 @@
   }
 
   function songListItemHTML(song) {
-    var html = '<li><span class="song-dot">●</span>';
-    if (song.numero) html += '<span class="song-num">N°' + esc(song.numero) + '</span>';
-    if (song.titulo) html += '<span class="song-title">' + esc(song.titulo) + '</span>';
-    if (song.note) html += '<span class="song-note">(' + esc(song.note) + ')</span>';
-    if (song.tono) html += '<span class="tone">' + esc(U.formatTone(song.tono)) + '</span>';
-    html += '</li>';
-    return html;
+    var parts = ['<span class="song-dot">●</span>'];
+    if (song.numero) parts.push('<span class="song-num">N°' + esc(song.numero) + '</span>');
+    if (song.titulo) parts.push('<span class="song-title">' + esc(song.titulo) + '</span>');
+    if (song.note) parts.push('<span class="song-note">(' + esc(song.note) + ')</span>');
+    if (song.tono) parts.push('<span class="tone">' + esc(U.formatTone(song.tono)) + '</span>');
+    return '<li>' + parts.join(' ') + '</li>';
   }
 
   function personTextHTML(person, withRole) {
@@ -111,7 +110,7 @@
     if (songsInline) inline.push(songInlineHTML(data.songs[0]));
 
     var refText = (data.ref.cita || '').trim();
-    var peopleBlock = data.people.length > 0 && !singlePerson;
+    var peopleBlock = data.people.length > 1;
 
     var hasContent = inline.length > 0 || !!refText || !!data.body || data.list.length > 0 ||
       peopleBlock || (data.songs.length > 0 && !songsInline);
